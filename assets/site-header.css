@@ -4,7 +4,21 @@ body {
   min-height: 100dvh;
 }
 
+:where(.site-header *) {
+  box-sizing: border-box;
+  border: 0 solid #e5e7eb;
+}
+
+:where(.site-header a) {
+  color: inherit;
+  text-decoration: none;
+}
+
 .site-header {
+  --nexo-quiet: #87785f;
+  font-family: 'Inter', sans-serif;
+  line-height: 1.5;
+  color: #0f172a;
   align-items: center;
   backdrop-filter: blur(12px);
   background: rgba(255, 253, 249, 0.94);
