@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 
 const pages = [
   {
@@ -52,6 +52,22 @@ function fail(message) {
 function stripTags(value) {
   return value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
+
+function checkPageNavigation(directory) {
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const file = directory + "/" + entry.name;
+    if (entry.isDirectory() && !entry.name.startsWith(".") && entry.name !== "node_modules") {
+      checkPageNavigation(file);
+    } else if (entry.isFile() && /\.html?$/i.test(entry.name)) {
+      const html = readFileSync(file, "utf8");
+      if (/<[^!][^>]*\b(?:class|id|aria-label)\s*=\s*["\x27][^"\x27]*(?:breadcrumb|\bcrumbs\b|ruta de navegaci[oó]n|migas de pan)/i.test(html)) {
+        fail(file + " contiene una ruta de navegación secundaria");
+      }
+    }
+  }
+}
+
+checkPageNavigation(".");
 
 for (const page of pages) {
   const html = readFileSync(page.file, "utf8");
